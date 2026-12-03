@@ -85,7 +85,7 @@ jobs:
       - name: Deploy
         run: |
           npm i --legacy-peer-deps=true
-          npx wrangler deploy --minify --define process.env.VERSION:'"${{ env.IMAGE_TAG }}"'
+          npm run deploy
 
       - name: Generate client code and publish
         uses: norantec/workflows/actions/client-codegen@main
