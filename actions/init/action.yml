@@ -33,6 +33,7 @@ runs:
   using: composite
   steps:
     - name: Setup runtime version
+      shell: bash
       run: |
         RUNTIME_VERSION=$(cat ${{ inputs.version_file }}) || true
         echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV
