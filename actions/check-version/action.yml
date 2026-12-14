@@ -30,8 +30,6 @@ runs:
     - name: Check version
       shell: bash
       run: |
-        RUNTIME_VERSION=$(cat ${{ inputs.version_file }})
-
         if [[ "${{ inputs.disable_check_version }}" != "true" ]]; then
           echo "Checking version..."
           PREVIOUS_DEVELOPMENT_RUNTIME_VERSION=$(git show HEAD~1:${{ inputs.version_file }} 2>/dev/null) || PREVIOUS_DEVELOPMENT_RUNTIME_VERSION=0.0.0
@@ -56,5 +54,3 @@ runs:
           fi
           echo "Version check passed"
         fi
-
-        echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV

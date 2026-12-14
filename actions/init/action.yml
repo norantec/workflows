@@ -32,6 +32,11 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Setup runtime version
+      run: |
+        RUNTIME_VERSION=$(cat ${{ inputs.version_file }}) || true
+        echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV
+
     - name: Check version
       uses: norantec/workflows/actions/check-version@main
       if: ${{ inputs.disable_version_action != 'true' }}
