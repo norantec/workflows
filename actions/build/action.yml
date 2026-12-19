@@ -50,6 +50,10 @@ inputs:
     required: false
     default: ''
 
+  github_token:
+    type: string
+    required: true
+
 runs:
   using: composite
   steps:
@@ -108,7 +112,7 @@ runs:
 
         env_args+=("FULL_IMAGE_ID=${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }}")
         env_args+=("PATH=${PATH}")
-        env_args+=("GITHUB_TOKEN=${{ env.GITHUB_TOKEN }}")
+        env_args+=("GITHUB_TOKEN=${{ inputs.github_token }}")
         env_args+=("RUNTIME_VERSION=${{ env.IMAGE_TAG }}")
         env_args+=("RUNTIME=${{ env.RUNTIME }}")
         env_args+=("GITHUB_REPOSITORY=${{ github.repository }}")

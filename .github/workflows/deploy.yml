@@ -44,7 +44,7 @@ on:
         type: string
         description: Run options
         required: false
-        default: ''  
+        default: ''
 
 jobs:
   init:
@@ -104,8 +104,8 @@ jobs:
 
       - name: Setup SSH key and other variables
         run: |
-          curl -fSsL ${{ matrix.server.ssh_key }} -H "Authorization: token ${{ env.GITHUB_TOKEN }}" -o ./ssh_id
-          curl -fSsL ${{ matrix.server.proxy_ssh_key }} -H "Authorization: token ${{ env.GITHUB_TOKEN }}" -o ./proxy_ssh_id || echo "" > ./proxy_ssh_id
+          curl -fSsL ${{ matrix.server.ssh_key }} -H "Authorization: token ${{ env.GITHUB_TOKEN || secrets.GITHUB_TOKEN }}" -o ./ssh_id
+          curl -fSsL ${{ matrix.server.proxy_ssh_key }} -H "Authorization: token ${{ env.GITHUB_TOKEN || secrets.GITHUB_TOKEN }}" -o ./proxy_ssh_id || echo "" > ./proxy_ssh_id
           echo IMAGE_NAME=${{ inputs.image_name }} >> $GITHUB_ENV
 
       - name: Deploy via SSH
@@ -154,3 +154,6 @@ jobs:
         with:
           runtime: ${{ env.RUNTIME }}
           current_version: ${{ env.RUNTIME_VERSION }}
+          github_token: ${{ env.GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          runtime_version: ${{ env.RUNTIME_VERSION }}
+          npm_token: ${{ env.NPM_TOKEN }}

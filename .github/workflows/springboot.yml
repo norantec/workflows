@@ -134,6 +134,7 @@ jobs:
         uses: norantec/workflows/actions/build@main
         with:
           disable_push: ${{ github.ref_name != inputs.production_branch_name && github.ref_name != inputs.development_branch_name }}
+          github_token: ${{ env.GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
           image_name: ${{ inputs.image_name }}
           registry_namespace: ${{ env.ALIYUN_REGISTRY_NAMESPACE }}
           registry: ${{ env.ALIYUN_REGISTRY_ID }}
@@ -157,3 +158,6 @@ jobs:
       disable_deploy: ${{ inputs.disable_deploy }}
       disable_generate_clients: ${{ inputs.disable_generate_clients }}
       docker_run_options: ${{ inputs.docker_run_options }}
+    secrets:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      npm_token: ${{ secrets.npm_token }}

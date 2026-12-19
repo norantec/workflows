@@ -9,6 +9,18 @@ inputs:
     type: string
     required: true
 
+  github_token:
+    type: string
+    required: true
+
+  runtime_version:
+    type: string
+    required: true
+
+  npm_token:
+    type: string
+    required: true
+
 runs:
   using: composite
   steps:
@@ -36,7 +48,7 @@ runs:
       shell: bash
       id: generate
       env:
-        CURRENT_VERSION: ${{ inputs.current_version }}-${{ env.RUNTIME }}.${{ github.run_number }}
+        CURRENT_VERSION: ${{ inputs.current_version }}-${{ inputs.runtime }}.${{ github.run_number }}
       run: |
         sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/local/bin/yq
         sudo chmod +x /usr/local/bin/yq
@@ -100,14 +112,14 @@ runs:
             --skip-validate-spec
 
           if [[ -f ./openapi-generator.$CLIENT_TYPE.sh ]]; then
-            RUNTIME=${{ env.RUNTIME }} \
-            RUNTIME_VERSION=${{ env.RUNTIME_VERSION }} \
+            RUNTIME=${{ inputs.runtime }} \
+            RUNTIME_VERSION=${{ inputs.runtime_version }} \
             GITHUB_RUN_NUMBER=${{ github.run_number }} \
             GITHUB_RUN_ATTEMPT=${{ github.run_attempt }} \
             GITHUB_REPOSITORY_OWNER=${{ github.repository_owner }} \
             GITHUB_REPOSITORY=${{ github.repository }} \
-            GITHUB_TOKEN=${{ env.GITHUB_TOKEN }} \
-            NPM_TOKEN=${{ env.NPM_TOKEN }} \
+            GITHUB_TOKEN=${{ inputs.github_token }} \
+            NPM_TOKEN=${{ inputs.npm_token }} \
             bash ./openapi-generator.$CLIENT_TYPE.sh
           else
             (
@@ -117,7 +129,7 @@ runs:
 
               case "$CLIENT_TYPE" in
                 java)
-                  mvn org.codehaus.mojo:versions-maven-plugin:set -DnewVersion="${{ env.RUNTIME_VERSION }}${{ env.RUNTIME != 'PRODUCTION' && '-SNAPSHOT' || '' }}" -DgenerateBackupPoms=false
+                  mvn org.codehaus.mojo:versions-maven-plugin:set -DnewVersion="${{ inputs.runtime_version }}${{ inputs.runtime != 'PRODUCTION' && '-SNAPSHOT' || '' }}" -DgenerateBackupPoms=false
                   mvn deploy \
                     -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/${{ github.repository }} \
                     -DrepositoryId=github
@@ -139,10 +151,10 @@ runs:
                       ' "$file"
                     done
 
-                  if [[ "${{ env.RUNTIME }}" != "PRODUCTION" ]]; then
-                    npm version ${{ env.RUNTIME_VERSION }}-beta.${{ github.run_number }}.${{ github.run_attempt }} --no-git-tag-version --commit-hooks false
+                  if [[ "${{ inputs.runtime }}" != "PRODUCTION" ]]; then
+                    npm version ${{ inputs.runtime_version }}-beta.${{ github.run_number }}.${{ github.run_attempt }} --no-git-tag-version --commit-hooks false
                   else
-                    npm version ${{ env.RUNTIME_VERSION }} --no-git-tag-version --commit-hooks false
+                    npm version ${{ inputs.runtime_version }} --no-git-tag-version --commit-hooks false
                   fi
 
                   npm publish --tag latest

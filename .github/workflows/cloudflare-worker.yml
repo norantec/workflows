@@ -92,3 +92,6 @@ jobs:
         with:
           runtime: ${{ env.RUNTIME }}
           current_version: ${{ env.RUNTIME_VERSION }}
+          github_token: ${{ env.GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          runtime_version: ${{ env.RUNTIME_VERSION }}
+          npm_token: ${{ env.NPM_TOKEN }}
