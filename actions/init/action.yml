@@ -29,6 +29,11 @@ inputs:
     required: false
     default: false
 
+  disable_fetching_env:
+    type: boolean
+    required: false
+    default: false
+
 runs:
   using: composite
   steps:
@@ -38,18 +43,6 @@ runs:
         RUNTIME_VERSION=$(cat ${{ inputs.version_file }}) || true
         echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV
 
-    - name: Check version
-      uses: norantec/workflows/actions/check-version@main
-      if: ${{ inputs.disable_version_action != 'true' }}
-      with:
-        production_branch_name: ${{ inputs.production_branch_name }}
-        development_branch_name: ${{ inputs.development_branch_name }}
-        version_file: ${{ inputs.version_file }}
-        disable_check_version: ${{ inputs.disable_check_version }}
-
-    - name: Get and set variables
-      shell: bash
-      run: |
         if [ "${{ github.ref_name }}" = "${{ inputs.production_branch_name }}" ]; then
           RUNTIME="PRODUCTION"
           ENV_SPECIFIER="production"
@@ -66,6 +59,20 @@ runs:
         echo "Current branch name: ${{ github.ref_name }}"
         echo "Runtime: $RUNTIME"
 
+
+    - name: Check version
+      uses: norantec/workflows/actions/check-version@main
+      if: ${{ inputs.disable_version_action != 'true' }}
+      with:
+        production_branch_name: ${{ inputs.production_branch_name }}
+        development_branch_name: ${{ inputs.development_branch_name }}
+        version_file: ${{ inputs.version_file }}
+        disable_check_version: ${{ inputs.disable_check_version }}
+
+    - name: Get and set variables
+      shell: bash
+      if: ${{ inputs.disable_fetching_env != 'true' }}
+      run: |
         ID_TOKEN=$(curl -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" $ACTIONS_ID_TOKEN_REQUEST_URL&audience=norantec)
         ID_TOKEN=$(echo $ID_TOKEN | jq -r '.value')
 
