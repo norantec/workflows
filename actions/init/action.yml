@@ -34,19 +34,25 @@ inputs:
     required: false
     default: false
 
+  current_ref_name:
+    type: string
+    required: false
+    default: ''
+
 runs:
   using: composite
   steps:
     - name: Setup runtime version
       shell: bash
+      env:
+        REF_NAME: ${{ inputs.current_ref_name != '' && inputs.current_ref_name || github.ref_name }}
       run: |
         RUNTIME_VERSION=$(cat ${{ inputs.version_file }}) || true
-        echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV
 
-        if [ "${{ github.ref_name }}" = "${{ inputs.production_branch_name }}" ]; then
+        if [ "${{ env.REF_NAME }}" = "${{ inputs.production_branch_name }}" ]; then
           RUNTIME="PRODUCTION"
           ENV_SPECIFIER="production"
-        elif [ "${{ github.ref_name }}" = "${{ inputs.development_branch_name }}" ]; then
+        elif [ "${{ env.REF_NAME }}" = "${{ inputs.development_branch_name }}" ]; then
           RUNTIME="DEVELOPMENT"
           ENV_SPECIFIER="development"
         else
@@ -56,9 +62,12 @@ runs:
 
         echo "Production branch name: ${{ inputs.production_branch_name }}"
         echo "Development branch name: ${{ inputs.development_branch_name }}"
-        echo "Current branch name: ${{ github.ref_name }}"
+        echo "Current branch name: ${{ env.REF_NAME }}"
         echo "Runtime: $RUNTIME"
 
+        echo RUNTIME_VERSION=$RUNTIME_VERSION >> $GITHUB_ENV
+        echo RUNTIME=$RUNTIME >> $GITHUB_ENV
+        echo ENV_SPECIFIER=$ENV_SPECIFIER >> $GITHUB_ENV
 
     - name: Check version
       uses: norantec/workflows/actions/check-version@main
@@ -80,9 +89,8 @@ runs:
           [[ -z "$key" || "$key" == \#* ]] && continue
           export "$key=$value"
           echo $key=$value >> $GITHUB_ENV
-        done < <(curl -L -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $ID_TOKEN" -H "Cache-Control: no-cache, no-store" -H "Pragma: no-cache" -H 'Accept: */*' https://workflows-api.norantec.com/${ENV_SPECIFIER}/env?_=$(date +%s%N))
+        done < <(curl -L -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $ID_TOKEN" -H "Cache-Control: no-cache, no-store" -H "Pragma: no-cache" -H 'Accept: */*' https://workflows-api.norantec.com/${{ env.ENV_SPECIFIER }}/env?_=$(date +%s%N))
 
-        IMAGE_TAG=$RUNTIME_VERSION-$RUNTIME.${{ github.run_number }}
+        IMAGE_TAG=${{ env.RUNTIME_VERSION }}-${{ env.RUNTIME }}.${{ github.run_number }}
 
-        echo RUNTIME=$RUNTIME >> $GITHUB_ENV
         echo IMAGE_TAG=$IMAGE_TAG >> $GITHUB_ENV
