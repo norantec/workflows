@@ -54,6 +54,11 @@ inputs:
     type: string
     required: true
 
+  disable_versiond_tag:
+    type: boolean
+    required: false
+    default: false
+
 runs:
   using: composite
   steps:
@@ -110,7 +115,7 @@ runs:
           done
         fi
 
-        env_args+=("FULL_IMAGE_ID=${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }}")
+        env_args+=("FULL_IMAGE_ID=${{ env.IMAGE_ID }}:${{ inputs.disable_versiond_tag == 'true' && env.RUNTIME || env.IMAGE_TAG }}")
         env_args+=("PATH=${PATH}")
         env_args+=("GITHUB_TOKEN=${{ inputs.github_token }}")
         env_args+=("RUNTIME_VERSION=${{ env.IMAGE_TAG }}")
@@ -121,11 +126,15 @@ runs:
 
         env -i "${env_args[@]}" /bin/bash $BUILD_SCRIPT
 
-        docker tag ${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }} ${{ env.IMAGE_ID }}:${{ env.RUNTIME }}
+        if [[ "${{ inputs.disable_versiond_tag }}" != "true" ]]; then
+          docker tag ${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }} ${{ env.IMAGE_ID }}:${{ env.RUNTIME }}
+        fi
 
     - name: Push image
       if: ${{ inputs.disable_push != 'true' }} 
       shell: bash
       run: |
-        docker push ${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }}
+        if [[ "${{ inputs.disable_versiond_tag }}" != "true" ]]; then
+          docker push ${{ env.IMAGE_ID }}:${{ env.IMAGE_TAG }}
+        fi
         docker push ${{ env.IMAGE_ID }}:${{ env.RUNTIME }}
