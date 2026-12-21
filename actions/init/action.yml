@@ -60,7 +60,7 @@ runs:
           ENV_SPECIFIER="development"
         fi
 
-        IMAGE_TAG=${{ env.RUNTIME_VERSION }}-${{ env.RUNTIME }}.${{ github.run_number }}
+        IMAGE_TAG=${RUNTIME_VERSION}-${RUNTIME}.${{ github.run_number }}
 
         echo "Production branch name: ${{ inputs.production_branch_name }}"
         echo "Development branch name: ${{ inputs.development_branch_name }}"
