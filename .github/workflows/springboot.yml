@@ -158,5 +158,3 @@ jobs:
       disable_deploy: ${{ inputs.disable_deploy }}
       disable_generate_clients: ${{ inputs.disable_generate_clients }}
       docker_run_options: ${{ inputs.docker_run_options }}
-    secrets:
-      npm_token: ${{ secrets.npm_token }}
