@@ -159,5 +159,4 @@ jobs:
       disable_generate_clients: ${{ inputs.disable_generate_clients }}
       docker_run_options: ${{ inputs.docker_run_options }}
     secrets:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       npm_token: ${{ secrets.npm_token }}
